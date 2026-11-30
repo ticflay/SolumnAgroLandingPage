@@ -18,23 +18,30 @@ const errorClass = 'mt-1 text-[13px] text-[#B3261E]'
 
 interface FormFields {
   nome: string
-  contato: string
+  email: string
+  telefone: string
   servico: string
   detalhes: string
+  aceitaEmails: boolean
 }
 
 interface FormErrors {
   nome?: string
-  contato?: string
+  email?: string
+  telefone?: string
   servico?: string
 }
 
 const emptyFields: FormFields = {
   nome: '',
-  contato: '',
+  email: '',
+  telefone: '',
   servico: '',
   detalhes: '',
+  aceitaEmails: false,
 }
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function buildWhatsAppUrl(fields: FormFields) {
   const msg = `Olá! Acabei de enviar uma mensagem pelo site.\nNome: ${fields.nome}\nServiço: ${fields.servico}`
@@ -52,18 +59,23 @@ export default function Contact() {
     const errs: FormErrors = {}
     if (!fields.nome.trim()) errs.nome = 'Nome é obrigatório.'
     if (!fields.servico) errs.servico = 'Selecione um serviço.'
-    if (!fields.contato.trim()) errs.contato = 'Informe e-mail ou telefone.'
+    const email = fields.email.trim()
+    if (email && !EMAIL_REGEX.test(email)) errs.email = 'Informe um e-mail válido.'
+    if (!email && !fields.telefone.trim()) errs.telefone = 'Informe e-mail ou telefone.'
     return errs
   }
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
     const { name, value } = e.target
-    setFields((prev) => ({ ...prev, [name]: value }))
+    const isCheckbox = e.target instanceof HTMLInputElement && e.target.type === 'checkbox'
+    const newValue = isCheckbox ? (e.target as HTMLInputElement).checked : value
+    setFields((prev) => ({ ...prev, [name]: newValue }))
     setErrors((prev) => {
       const next = { ...prev }
       if (name === 'nome') delete next.nome
       if (name === 'servico') delete next.servico
-      if (name === 'contato') delete next.contato
+      if (name === 'email') delete next.email
+      if (name === 'email' || name === 'telefone') delete next.telefone
       return next
     })
   }
@@ -83,7 +95,11 @@ export default function Contact() {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(fields),
+        body: JSON.stringify({
+          ...fields,
+          // Consentimento só vale quando há e-mail para onde enviar.
+          aceitaEmails: fields.aceitaEmails && !!fields.email.trim(),
+        }),
       })
 
       if (!res.ok) {
@@ -233,20 +249,44 @@ export default function Contact() {
                 {errors.nome && <p className={errorClass}>{errors.nome}</p>}
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="contato-input" className={labelClass}>
-                  E-mail ou telefone
-                </label>
-                <input
-                  id="contato-input"
-                  name="contato"
-                  className={errors.contato ? inputErrorClass : inputClass}
-                  placeholder="Como prefere ser contatado"
-                  value={fields.contato}
-                  onChange={handleChange}
-                  aria-invalid={!!errors.contato}
-                />
-                {errors.contato && <p className={errorClass}>{errors.contato}</p>}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="email" className={labelClass}>
+                    E-mail
+                  </label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    className={errors.email ? inputErrorClass : inputClass}
+                    placeholder="voce@email.com"
+                    value={fields.email}
+                    onChange={handleChange}
+                    aria-invalid={!!errors.email}
+                  />
+                  {errors.email && <p className={errorClass}>{errors.email}</p>}
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="telefone" className={labelClass}>
+                    Telefone / WhatsApp
+                  </label>
+                  <input
+                    id="telefone"
+                    name="telefone"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    className={errors.telefone ? inputErrorClass : inputClass}
+                    placeholder="(00) 00000-0000"
+                    value={fields.telefone}
+                    onChange={handleChange}
+                    aria-invalid={!!errors.telefone}
+                  />
+                  {errors.telefone && <p className={errorClass}>{errors.telefone}</p>}
+                </div>
               </div>
 
               <div className="flex flex-col gap-1.5">
@@ -287,6 +327,21 @@ export default function Contact() {
                 />
               </div>
 
+              <label htmlFor="aceitaEmails" className="flex cursor-pointer items-start gap-3 text-sm leading-[1.5] text-muted">
+                <input
+                  id="aceitaEmails"
+                  name="aceitaEmails"
+                  type="checkbox"
+                  checked={fields.aceitaEmails}
+                  onChange={handleChange}
+                  className="mt-0.5 h-[18px] w-[18px] shrink-0 cursor-pointer accent-forest"
+                />
+                <span>
+                  Quero receber conteúdos da Solumn por e-mail sobre CAR, licenciamento e crédito rural. Posso cancelar
+                  quando quiser.
+                </span>
+              </label>
+
               {submitError && (
                 <p className="m-0 text-sm leading-[1.6] text-[#B3261E]">
                   {submitError}{' '}
@@ -315,7 +370,8 @@ export default function Contact() {
                 )}
               </button>
               <span className="text-[13px] text-muted-soft">
-                Seus dados são usados apenas para responder à solicitação.
+                Seus dados são usados para responder à solicitação e, só se você marcar a opção acima, para enviar
+                nossos conteúdos por e-mail.
               </span>
             </form>
           </FadeIn>
