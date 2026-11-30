@@ -130,6 +130,11 @@ export default async function ServicoPage({ params }: Props) {
               Falar no WhatsApp
             </a>
           </div>
+          {page.slug === 'licenciamento-ambiental' && (
+            <a href="/precisa-de-licenca-ambiental" className="self-start font-mono text-sm text-forest">
+              Não sabe se precisa de licença? Faça o checklist gratuito →
+            </a>
+          )}
         </div>
       </section>
 

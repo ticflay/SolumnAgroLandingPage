@@ -6,6 +6,7 @@ import Hero from '@/components/sections/Hero'
 import Services from '@/components/sections/Services'
 import Process from '@/components/sections/Process'
 import Contact from '@/components/sections/Contact'
+import ChecklistTeaser from '@/components/sections/ChecklistTeaser'
 import { getIsReviewEnabled, getIsServicesEnabled } from '@/flags'
 import Testimonials from '@/components/sections/Testimonials'
 
@@ -24,6 +25,7 @@ export default async function Home() {
       <Hero />
       <Services isServicesEnabled={isServicesEnabled} />
       <Process />
+      <ChecklistTeaser />
       {isReviewEnabled && <Testimonials />}
       <Contact />
       <Footer isReviewEnabled={isReviewEnabled} />
