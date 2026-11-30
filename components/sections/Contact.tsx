@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { MessageCircle, CheckCircle2, Loader2, X } from 'lucide-react'
 import FadeIn from '@/components/ui/FadeIn'
 import { CONTACT_INFO, WHATSAPP_NUMBER, WHATSAPP_URL } from '@/lib/constants'
+import { trackConversion } from '@/lib/tracking'
 
 const inputBase =
   'w-full rounded border bg-sheet px-3.5 py-[13px] font-sans text-base text-ink outline-none transition-colors duration-200 focus:border-2 focus:border-forest focus:px-[13px] focus:py-3 focus-visible:outline-none'
@@ -91,6 +92,7 @@ export default function Contact() {
         throw new Error(data.error ?? 'Erro ao enviar.')
       }
 
+      trackConversion('lead', { local: 'formulario-contato', servico: fields.servico })
       setIsSubmitted(true)
     } catch {
       setSubmitError('Erro ao enviar a mensagem. Tente novamente ou entre em contato pelo WhatsApp.')

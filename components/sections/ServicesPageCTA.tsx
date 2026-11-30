@@ -39,6 +39,7 @@ export default function ServicesPageCTA() {
             <div className="relative flex flex-col gap-3">
               <a
                 href={WHATSAPP_URL}
+                data-track="servicos-cta"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="rounded bg-sheet px-6 py-[15px] text-center text-base font-semibold text-ink no-underline transition-colors duration-200 hover:bg-paper"

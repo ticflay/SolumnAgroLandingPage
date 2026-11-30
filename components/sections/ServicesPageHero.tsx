@@ -37,7 +37,7 @@ export default function ServicesPageHero() {
             <a href="/#contato" className="btn-primary">
               Solicitar orçamento →
             </a>
-            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn-outline">
+            <a href={WHATSAPP_URL} data-track="servicos-topo" target="_blank" rel="noopener noreferrer" className="btn-outline">
               Falar no WhatsApp
             </a>
           </div>
