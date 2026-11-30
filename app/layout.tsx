@@ -6,6 +6,8 @@ import JsonLd from '@/components/JsonLd'
 import { BASE_OPEN_GRAPH, HOME_DESCRIPTION, HOME_TITLE, SITE_NAME, SITE_URL } from '@/lib/site'
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from '@vercel/speed-insights/next'
+import ConversionTracking from '@/components/analytics/ConversionTracking'
+import { GA_MEASUREMENT_ID, GOOGLE_ADS_ID, META_PIXEL_ID } from '@/lib/tracking'
 // Fontes hospedadas no próprio projeto (app/fonts) para o build não depender
 // de baixar arquivos do Google Fonts, o que vinha falhando na Vercel.
 const plexSans = localFont({
@@ -55,13 +57,39 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" className={`${plexSans.variable} ${plexMono.variable} ${fraunces.variable}`}>
       <body className="font-sans text-ink bg-paper min-h-screen antialiased">
-        <Script src="https://www.googletagmanager.com/gtag/js?id=G-KRNJDTYQKY" strategy="afterInteractive" />
+        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} strategy="afterInteractive" />
         <Script id="gtag-init" strategy="afterInteractive">
           {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
+window.gtag = gtag;
 gtag('js', new Date());
-gtag('config', 'G-KRNJDTYQKY');`}
+gtag('config', '${GA_MEASUREMENT_ID}');${GOOGLE_ADS_ID ? `
+gtag('config', '${GOOGLE_ADS_ID}');` : ''}`}
         </Script>
+        {META_PIXEL_ID && (
+          <>
+            <Script id="meta-pixel" strategy="afterInteractive">
+              {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '${META_PIXEL_ID}');
+fbq('track', 'PageView');`}
+            </Script>
+            <noscript>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                height="1"
+                width="1"
+                style={{ display: 'none' }}
+                alt=""
+                src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`}
+              />
+            </noscript>
+          </>
+        )}
+        <ConversionTracking />
         <Analytics />
         <SpeedInsights />
         <JsonLd />
