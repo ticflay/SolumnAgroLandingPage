@@ -200,6 +200,7 @@ export const FOOTER_SERVICES = [
 export const FOOTER_COMPANY = [
   { label: 'Como funciona', href: '/#processo' },
   { label: 'Depoimentos', href: '/#depoimentos', requiresReviews: true },
+  { label: 'Checklist de licença ambiental', href: '/precisa-de-licenca-ambiental' },
   { label: 'Contato', href: '/#contato' },
 ]
 

@@ -12,6 +12,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly',
       priority: 1.0,
     },
+    {
+      url: `${SITE_URL}/precisa-de-licenca-ambiental`,
+      lastModified,
+      changeFrequency: 'monthly',
+      priority: 0.9,
+    },
   ]
 
   // /servicos só entra quando a página está ligada; com a flag desligada ela
